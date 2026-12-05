@@ -6,7 +6,20 @@ Ce document décrit l'architecture et le fonctionnement de l'intégration entre 
 - **Application Frontend (Vercel) :** https://art-dz.vercel.app/
 - **API Backend (Render) :** https://art-z-api.onrender.com
 
-*(Note : sur l'hébergement gratuit Render, le premier appel après une période d'inactivité peut prendre 30 à 60 secondes le temps du démarrage du serveur.)*
+## Vérification de l'API (En ligne)
+
+L'API est hébergée sur Render à l'adresse de base : `https://art-z-api.onrender.com/api`
+
+> **Note :** Ouvrir directement la racine `/api` dans un navigateur affiche le message JSON `{"success":false,"error":{"code":"ROUTE_NOT_FOUND","message":"Resource not found."}}`. **Ce comportement est tout à fait normal** et prouve que le serveur Express est bien actif (il n'y a simplement pas de page d'accueil définie sur `/api`).
+
+### Comment vérifier que l'API fonctionne ?
+
+Cliquez directement sur l'un des points de terminaison (*endpoints*) ci-dessous ou testez-les via un client API (`curl`, Postman, Thunder Client) :
+
+* **État du serveur (Healthcheck) :** [https://art-z-api.onrender.com](https://art-z-api.onrender.com/api/health)
+* **Liste des produits :** [https://art-z-api.onrender.com](https://art-z-api.onrender.com/api/products)
+
+> *Remarque : L'hébergement gratuit Render met le serveur en veille après une période d'inactivité ; le tout premier chargement peut donc prendre environ 30 à 60 secondes.*
 
 ---
 
