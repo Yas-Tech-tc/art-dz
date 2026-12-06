@@ -1,62 +1,55 @@
-import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { API_URL } from "../src/config";
+import AppText from "../src/components/AppText";
+import AppImage from "../src/components/AppImage";
+import Button from "../src/components/Button";
+import ErrorState from "../src/components/ErrorState";
+import Loader from "../src/components/Loader";
+import Skeleton from "../src/components/Skeleton";
+import { colors, radius } from "../src/theme";
+import { formatPrice } from "../src/utils/formatPrice";
+import { getImageUrl } from "../src/utils/images";
 
-export default function Index() {
-  const [state, setState] = useState({ status: "loading" });
-
-  const load = useCallback(async () => {
-    setState({ status: "loading" });
-    try {
-      const response = await fetch(`${API_URL}/products?limit=3`);
-      const body = await response.json();
-      if (!response.ok) throw new Error(body?.error?.message ?? `Erreur ${response.status}`);
-      setState({ status: "ok", total: body.data.total, names: body.data.items.map((p) => p.name) });
-    } catch (error) {
-      setState({ status: "error", message: error.message });
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+export default function DesignPreview() {
+  const [loading, setLoading] = useState(false);
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Text style={styles.title}>Art DZ</Text>
-      {state.status === "loading" && (
-        <>
-          <ActivityIndicator size="large" color="#B84A26" />
-          <Text style={styles.hint}>Connexion à l'API (le premier appel peut durer une minute)...</Text>
-        </>
-      )}
-      {state.status === "ok" && (
-        <>
-          <Text style={styles.ok}>API connectée : {state.total} produits</Text>
-          {state.names.map((name) => (
-            <Text key={name}>{name}</Text>
-          ))}
-        </>
-      )}
-      {state.status === "error" && (
-        <>
-          <Text style={styles.error}>{state.message}</Text>
-          <Pressable onPress={load} style={styles.button}>
-            <Text style={styles.buttonText}>Réessayer</Text>
-          </Pressable>
-        </>
-      )}
+      <ScrollView contentContainerStyle={styles.content}>
+        <AppText variant="label" color={colors.olive}>Fait main en Algérie</AppText>
+        <AppText variant="display">
+          L'artisanat algérien, <AppText variant="display" color={colors.terracotta}>porte après porte</AppText>
+        </AppText>
+        <AppText>Aperçu du design : polices, couleurs et composants de base.</AppText>
+        <AppText variant="bold">{formatPrice(2500)}   {formatPrice(1234567)}</AppText>
+
+        <Button title="Ajouter" onPress={() => {}} />
+        <Button title="Voir le détail" variant="outline" onPress={() => {}} />
+        <Button
+          title="Chargement du bouton"
+          loading={loading}
+          onPress={() => { setLoading(true); setTimeout(() => setLoading(false), 1500); }}
+        />
+        <Button title="Épuisé" disabled />
+
+        <View style={styles.row}>
+          <AppImage uri={getImageUrl("/images/products/test1.png")} alt="Test" style={styles.image} />
+          <AppImage uri={null} alt="Sans image" style={styles.image} />
+        </View>
+
+        <Skeleton height={20} width="60%" />
+        <Skeleton height={120} borderRadius={radius.md} />
+        <Loader label="Chargement des produits..." />
+        <ErrorState message="Impossible de joindre le serveur." onRetry={() => {}} />
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24, backgroundColor: "#F7F1E8" },
-  title: { fontSize: 32, color: "#1E2A4A", fontWeight: "700" },
-  hint: { color: "#1E2A4A", textAlign: "center" },
-  ok: { fontWeight: "700", color: "#5E6B3A" },
-  error: { color: "#B84A26", fontWeight: "700", textAlign: "center" },
-  button: { backgroundColor: "#B84A26", paddingHorizontal: 24, paddingVertical: 12, borderRadius: 999 },
-  buttonText: { color: "#fff", fontWeight: "700" },
+  screen: { flex: 1, backgroundColor: colors.sand },
+  content: { padding: 20, gap: 14 },
+  row: { flexDirection: "row", gap: 12 },
+  image: { flex: 1, aspectRatio: 1, borderRadius: radius.md, overflow: "hidden" },
 });
