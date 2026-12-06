@@ -25,7 +25,8 @@
       "expo-router",
       "expo-font",
       "expo-splash-screen",
-      "expo-image"
+      "expo-image",
+      "expo-secure-store"
     ]
   }
 }
