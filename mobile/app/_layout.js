@@ -1,3 +1,4 @@
+// C'est le point d'entrée global qui charge les polices et les données sauvegardées derrière l'écran de démarrage, puis enveloppe toute l'application avec Redux (Provider) et la navigation empilée (Stack).
 import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";

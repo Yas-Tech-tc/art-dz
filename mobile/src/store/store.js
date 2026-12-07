@@ -1,3 +1,4 @@
+//Il assemble tous les états de l'application et écoute chaque changement pour sauvegarder automatiquement le panier et les favoris dans AsyncStorage, et le token dans SecureStore. Au démarrage (hydrateStore), il recharge ces données et vérifie si le token n'est pas expiré.
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer, { hydrateAuth } from "./authSlice";
 import cartReducer, { hydrateCart } from "./cartSlice";

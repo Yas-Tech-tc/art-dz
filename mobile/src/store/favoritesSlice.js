@@ -1,3 +1,4 @@
+//Il stocke la liste des identifiants MongoDB (ids) des produits aimés par l'utilisateur et permet de les ajouter ou retirer en un clic avec toggleFavorite.
 import { createSlice } from "@reduxjs/toolkit";
 
 const isMongoId = (id) => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id);

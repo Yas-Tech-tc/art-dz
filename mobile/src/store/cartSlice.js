@@ -1,3 +1,5 @@
+//cartSlice.js (Le panier)
+//Il gère la liste des produits ajoutés au panier (id et quantity, limitée à 10 par article) et calcule le nombre total d'articles (selectCartCount) pour afficher la pastille rouge sur l'onglet Panier.
 import { createSlice } from "@reduxjs/toolkit";
 
 const MAX_QUANTITY = 10;

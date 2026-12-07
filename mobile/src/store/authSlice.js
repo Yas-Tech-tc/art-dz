@@ -1,3 +1,4 @@
+//2. Il garde en mémoire le jeton JWT (token) et les infos de l'utilisateur connecté (user), sans jamais enregistrer le rôle sur le téléphone. Il fournit les actions setCredentials (connexion) et logout (déconnexion).
 import { createSlice } from "@reduxjs/toolkit";
 
 const authSlice = createSlice({
