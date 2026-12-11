@@ -286,7 +286,7 @@ export default function AdminProductFormScreen() {
 
             <Button
               title={isEditing ? "Enregistrer les modifications" : "Créer le produit"}
-              loading={creating || updating}
+              loadiNg={creating || updating}
               onPress={handleSave}
             />
           </ScrollView>
