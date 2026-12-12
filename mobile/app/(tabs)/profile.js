@@ -16,6 +16,7 @@ import {
 import { selectCartCount } from "../../src/store/cartSlice";
 import { selectFavoriteIds } from "../../src/store/favoritesSlice";
 import { colors, radius } from "../../src/theme";
+import { formatPrice } from "../../src/utils/formatPrice";
 
 export default function ProfileTab() {
   const dispatch = useDispatch();
@@ -24,6 +25,7 @@ export default function ProfileTab() {
   const isAdmin = useSelector(selectIsAdmin);
   const cartCount = useSelector(selectCartCount);
   const favCount = useSelector(selectFavoriteIds).length;
+  const orders = useSelector((state) => state.orders?.items ?? []);
 
   function handleLogout() {
     Alert.alert("Déconnexion", "Voulez-vous vous déconnecter de votre compte ?", [
@@ -114,6 +116,45 @@ export default function ProfileTab() {
               </View>
             )}
 
+            <View style={styles.ordersSection}>
+              <AppText variant="title">Mes commandes ({orders.length})</AppText>
+
+              {orders.length === 0 ? (
+                <View style={styles.emptyOrderBox}>
+                  <AppText variant="caption" color={colors.muted}>
+                    Aucune commande passée pour le moment.
+                  </AppText>
+                </View>
+              ) : (
+                orders.map((order) => {
+                  const itemCount = order.items.reduce(
+                    (sum, item) => sum + (item.quantity || 1),
+                    0
+                  );
+                  return (
+                    <View key={order.id} style={styles.orderCard}>
+                      <View style={styles.orderHeader}>
+                        <AppText variant="bold">{order.id}</AppText>
+                        <View style={styles.statusBadge}>
+                          <AppText variant="label" color={colors.olive}>
+                            {order.status}
+                          </AppText>
+                        </View>
+                      </View>
+
+                      <AppText variant="caption" color={colors.muted}>
+                        Date : {order.date} • {itemCount} article{itemCount > 1 ? "s" : ""}
+                      </AppText>
+
+                      <AppText variant="bold" color={colors.terracotta} style={styles.orderTotal}>
+                        {formatPrice(order.total)}
+                      </AppText>
+                    </View>
+                  );
+                })
+              )}
+            </View>
+
             <Button title="Se déconnecter" variant="outline" onPress={handleLogout} />
           </>
         )}
@@ -124,7 +165,7 @@ export default function ProfileTab() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.sand },
-  content: { padding: 20, gap: 16 },
+  content: { padding: 20, gap: 16, paddingBottom: 32 },
   card: {
     backgroundColor: colors.cream,
     borderRadius: radius.lg,
@@ -172,5 +213,39 @@ const styles = StyleSheet.create({
     gap: 10,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  ordersSection: {
+    gap: 10,
+    marginTop: 4,
+  },
+  emptyOrderBox: {
+    backgroundColor: colors.cream,
+    borderRadius: radius.md,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+  },
+  orderCard: {
+    backgroundColor: colors.cream,
+    borderRadius: radius.md,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 6,
+  },
+  orderHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  statusBadge: {
+    backgroundColor: "rgba(94, 107, 58, 0.15)",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
+  orderTotal: {
+    marginTop: 4,
   },
 });

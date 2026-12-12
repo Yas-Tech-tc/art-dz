@@ -10,6 +10,7 @@ import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from "@expo-googl
 import { store, hydrateStore } from "../src/store/store";
 import SessionCheck from "../src/components/SessionCheck";
 import { colors, fonts } from "../src/theme";
+import { loadOrders } from "../src/store/ordersSlice";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -23,13 +24,18 @@ export default function RootLayout() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    if (typeof loadOrders === "function") {
+      store.dispatch(loadOrders());
+    }
     hydrateStore().finally(() => setHydrated(true));
   }, []);
 
   const ready = (fontsLoaded || fontsError) && hydrated;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
+    if (ready) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
   }, [ready]);
 
   if (!ready) return null;

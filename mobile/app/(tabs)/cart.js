@@ -19,6 +19,7 @@ import {
   selectCartItems,
   setQuantity,
 } from "../../src/store/cartSlice";
+import { addOrderAndSave } from "../../src/store/ordersSlice";
 import { colors, radius } from "../../src/theme";
 import { parseApiError } from "../../src/utils/apiError";
 import { formatPrice } from "../../src/utils/formatPrice";
@@ -59,7 +60,7 @@ export default function CartTab() {
     ]);
   }
 
-  function handleCheckout() {
+  async function handleCheckout() {
     if (!isAuthenticated) {
       Alert.alert(
         "Connexion requise",
@@ -72,7 +73,25 @@ export default function CartTab() {
       return;
     }
 
+    const newOrder = {
+      id: `CMD-${Date.now().toString().slice(-6)}`,
+      date: new Date().toLocaleDateString("fr-DZ", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      items: enrichedItems.map(({ product, quantity }) => ({
+        id: product.id,
+        title: product.title || product.name,
+        price: product.price,
+        quantity,
+      })),
+      total: totalAmount,
+      status: "En préparation",
+    };
+
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    await dispatch(addOrderAndSave(newOrder));
     dispatch(clearCart());
     setOrderDone(true);
   }
@@ -105,15 +124,26 @@ export default function CartTab() {
           </View>
           <AppText variant="title" style={styles.centerText}>Commande enregistrée</AppText>
           <AppText color={colors.muted} style={styles.centerText}>
-            Merci pour votre confiance envers nos artisans algériens.
+            Merci pour votre confiance envers nos artisans algériens. Retrouvez votre commande dans l'onglet Profil.
           </AppText>
           <Button
-            title="Continuer mes achats"
+            title="Voir mes commandes"
+            onPress={() => {
+              setOrderDone(false);
+              router.push("/(tabs)/profile");
+            }}
+          />
+          <Pressable
             onPress={() => {
               setOrderDone(false);
               router.push("/(tabs)/explore");
             }}
-          />
+            hitSlop={8}
+          >
+            <AppText variant="caption" color={colors.terracotta}>
+              Continuer mes achats
+            </AppText>
+          </Pressable>
         </View>
       ) : enrichedItems.length === 0 ? (
         <View style={styles.emptyCard}>
